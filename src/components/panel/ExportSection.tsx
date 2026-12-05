@@ -6,6 +6,7 @@ import { useStudio } from "@/lib/store";
 import { STYLES } from "@/lib/config";
 import { buildSvg } from "@/lib/exportSvg";
 import { download } from "@/lib/preset";
+import { track } from "@/lib/analytics";
 import { Btn, selectCls } from "./ui";
 
 // Matches the studio background so an exported image looks like the preview.
@@ -28,6 +29,7 @@ export default function ExportSection() {
   const png = async () => {
     const e = live.engine;
     if (!e) return;
+    track("export_clicked", { format: "png", style, scale, background: bg });
     setBusy(true);
     try {
       const blob = await e.snapshot(scale, bg ? paintBg : undefined);
@@ -39,6 +41,7 @@ export default function ExportSection() {
   const svg = () => {
     const e = live.engine;
     if (!e) return;
+    track("export_clicked", { format: "svg", style, background: bg });
     const text = buildSvg(e, { background: bg });
     download(new Blob([text], { type: "image/svg+xml" }), `globe-${style}-${stamp()}.svg`);
   };

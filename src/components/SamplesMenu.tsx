@@ -5,6 +5,7 @@ import { GlobeEngine } from "@/lib/engine/GlobeEngine";
 import { loadGeo } from "@/lib/geo";
 import { randomSamples, type Sample } from "@/lib/samples";
 import { useStudio } from "@/lib/store";
+import { track } from "@/lib/analytics";
 import { StyleIcon } from "./panel/StyleIcons";
 
 const STILL_TIME = 2.4; // animation time used for the resting frame, so arcs are mid-flight
@@ -128,6 +129,7 @@ function SamplesBody({ onClose }: { onClose: () => void }) {
 
   const use = (s: Sample) => {
     replace(s.cfg);
+    track("sample_used", { sample: s.name, style: s.cfg.style });
     onClose();
   };
 

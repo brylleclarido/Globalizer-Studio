@@ -5,6 +5,7 @@ import { useStudio } from "@/lib/store";
 import type { GeoData } from "@/lib/geo";
 import { download, fromPreset, loadLibrary, saveLibrary, toPreset, type SavedPreset } from "@/lib/preset";
 import { Btn, Group, fieldCls } from "./ui";
+import { track } from "@/lib/analytics";
 
 const inputCls = `${fieldCls} flex-1`;
 
@@ -29,6 +30,7 @@ export default function PresetsSection({ geo }: { geo: GeoData | null }) {
     const n = name.trim() || preset.name;
     const rest = lib.filter((p) => p.name !== n);
     persist([{ name: n, savedAt: Date.now(), preset }, ...rest]);
+    track("preset_saved");
     setName("");
   };
   const copy = async () => {
@@ -46,6 +48,7 @@ export default function PresetsSection({ geo }: { geo: GeoData | null }) {
       const data = JSON.parse(await f.text());
       replace(fromPreset(data, geo));
       setErr(null);
+      track("preset_imported");
     } catch {
       setErr("That file isn't a valid preset JSON.");
     }

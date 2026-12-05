@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { live } from "@/lib/engineRef";
+import { track } from "@/lib/analytics";
 import Panel from "./panel/Panel";
 import ExportSection from "./panel/ExportSection";
 import SamplesMenu from "./SamplesMenu";
@@ -34,14 +35,14 @@ export default function Studio() {
         </h1>
         <nav aria-label="Main" className="flex flex-none items-center gap-0.5">
           <SamplesMenu className={navLink} />
-          <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className={navLink} aria-label="Meet the Maker (opens in a new tab)">
+          <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className={navLink} onClick={() => track("outbound_click", { link: "meet_the_maker" })} aria-label="Meet the Maker (opens in a new tab)">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
               <circle cx="8" cy="5.5" r="2.75" />
               <path d="M2.75 14c.6-2.6 2.7-4.25 5.25-4.25S12.65 11.4 13.25 14" />
             </svg>
             <span className="max-[640px]:sr-only">Meet the Maker</span>
           </a>
-          <a href={BEER_URL} target="_blank" rel="noopener noreferrer" className={navLink} aria-label="Buy me a beer (opens in a new tab)">
+          <a href={BEER_URL} target="_blank" rel="noopener noreferrer" className={navLink} onClick={() => track("outbound_click", { link: "buy_me_a_beer" })} aria-label="Buy me a beer (opens in a new tab)">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M3 4.5h7.5V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
               <path d="M10.5 6.5h1.75a1.25 1.25 0 0 1 1.25 1.25v2a1.25 1.25 0 0 1-1.25 1.25H10.5M5.5 7v4.5M8 7v4.5" />

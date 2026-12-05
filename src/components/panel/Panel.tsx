@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { CITIES, PALETTES, STYLES, type StyleKey, type Colors } from "@/lib/config";
 import { useStudio } from "@/lib/store";
 import { live } from "@/lib/engineRef";
+import { track } from "@/lib/analytics";
 import { loadGeo, type GeoData } from "@/lib/geo";
 import { Check, Group, Row, SegButton, Segmented, Slider, selectCls } from "./ui";
 import { ColorTile } from "./ColorPicker";
@@ -69,7 +70,10 @@ export default function Panel() {
       <Group label="Style">
         <Segmented cols={2}>
           {(Object.keys(STYLES) as StyleKey[]).map((k) => (
-            <SegButton key={k} pressed={cfg.style === k} onClick={() => set("style", k)}>
+            <SegButton key={k} pressed={cfg.style === k} onClick={() => {
+              if (k !== cfg.style) track("style_changed", { style: k });
+              set("style", k);
+            }}>
               <span className="flex min-w-0 items-center gap-2 py-1.5 pl-1">
                 <StyleIcon style={k} />
                 <span className="truncate">{STYLES[k].name}</span>
@@ -94,7 +98,10 @@ export default function Panel() {
             )}
             <button
               type="button"
-              onClick={randomize}
+              onClick={() => {
+                randomize();
+                track("palette_randomized");
+              }}
               className="flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-raised px-2.5 text-[12px] font-medium text-fg transition-colors hover:bg-line-2"
             >
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -122,7 +129,10 @@ export default function Panel() {
               key={k}
               type="button"
               aria-pressed={cfg.palette === k}
-              onClick={() => applyPalette(k)}
+              onClick={() => {
+                if (k !== cfg.palette) track("palette_selected", { palette: k });
+                applyPalette(k);
+              }}
               className={`ctl flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md border py-1 pl-1.5 pr-2 text-[12.5px] transition-colors ${
                 cfg.palette === k ? "border-fg/45 bg-raised text-fg" : "border-transparent bg-panel-2 text-muted hover:border-line hover:text-fg"
               }`}
