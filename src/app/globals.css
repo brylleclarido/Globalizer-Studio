@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/*
+ * Studio chrome is neutral on purpose: the globe and its palette are the
+ * only color on screen, so the controls never compete with what you're
+ * designing. Selected states use the foreground color, not a hue.
+ */
+@theme {
+  --color-bg: #0e0f11;
+  --color-panel: #141518;
+  --color-panel-2: #1b1c20;
+  --color-line: #27292e;
+  --color-line-2: #3a3d44;
+  --color-fg: #ededee;
+  --color-muted: #9b9da4;
+  --color-danger: #f0907a;
+  --font-sans: var(--nf-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--nf-code), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 2px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--color-fg);
+}
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-fg);
+}
+input[type="color"] {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 6px;
+}
+
+/* Custom chevron so it sits inset from the border with room before the label. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%239b9da4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+}
+
+/* Controls are 32px for a mouse, 44px for a finger. */
+.ctl {
+  min-height: 32px;
+}
+@media (pointer: coarse) {
+  .ctl {
+    min-height: 44px;
+  }
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}

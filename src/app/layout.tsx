@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import "./globals.css";
+
+const body = Inter({ variable: "--nf-body", subsets: ["latin"] });
+const mono = JetBrains_Mono({ variable: "--nf-code", subsets: ["latin"], weight: ["400"] });
+
+export const metadata: Metadata = {
+  title: "Globalizer",
+  description: "Art-direct an interactive WebGL globe and export it as PNG, SVG or a preset.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${body.variable} ${mono.variable} h-full antialiased`}>
+      <body className="min-h-full">{children}</body>
+    </html>
+  );
+}
