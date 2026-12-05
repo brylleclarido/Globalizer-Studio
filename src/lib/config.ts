@@ -202,11 +202,12 @@ const contrast = (a: string, b: string) => {
  * strong contrast against it, and an accent picked from a harmony rule (analogous,
  * split-complementary, triadic or complementary) so it never matches the land.
  */
-export function randomColors(): Colors {
+/** Random readable palette. `hue` nudges the base hue (used by Samples to spread looks around the wheel). */
+export function randomColors(hue?: number): Colors {
   const r = (a: number, b: number) => a + Math.random() * (b - a);
   const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
-  for (let i = 0; i < 20; i++) {
-    const base = r(0, 360);
+  for (let i = 0; i < 40; i++) {
+    const base = hue !== undefined && i < 30 ? hue + r(-20, 20) : r(0, 360);
     const neutralLand = Math.random() < 0.15;
     const sea = hsl(base + r(-20, 20), r(30, 60), r(7, 13));
     const landHue = base + r(-25, 25);

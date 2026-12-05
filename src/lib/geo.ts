@@ -2,6 +2,7 @@ import { geoEquirectangular, geoPath, type GeoPermissibleObjects } from "d3-geo"
 import { feature, mesh } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import type { Feature, FeatureCollection, Geometry, MultiLineString } from "geojson";
+import { reportIntro, whenVisible, yieldToBrowser } from "./intro";
 
 export interface CountryInfo {
   name: string;
@@ -49,23 +50,62 @@ function projection(w: number, h: number) {
     .precision(0.1);
 }
 
+/** Fetch JSON and report how much of it has arrived (bytes read / Content-Length). */
+async function fetchJson<T>(url: string, onProgress: (f: number) => void): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  const total = Number(res.headers.get("content-length")) || 0;
+  if (!res.body || !total) {
+    const json = (await res.json()) as T;
+    onProgress(1);
+    return json;
+  }
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    // a compressed response reports its compressed length, so stop short of 1 until it's all in
+    onProgress(Math.min(0.95, got / total));
+  }
+  const buf = new Uint8Array(got);
+  let o = 0;
+  for (const c of chunks) {
+    buf.set(c, o);
+    o += c.length;
+  }
+  onProgress(1);
+  return JSON.parse(new TextDecoder().decode(buf)) as T;
+}
+
 async function build(): Promise<GeoData> {
+  // Don't load anything in a background tab: the intro should play when someone is looking.
+  await whenVisible();
+  let worldF = 0, metaF = 0;
+  const data = () => reportIntro("data", worldF * 0.94 + metaF * 0.06);
   const [topo, meta] = await Promise.all([
-    fetch("/data/world.json").then((r) => r.json() as Promise<Topology>),
-    fetch("/data/countries.json").then(
-      (r) => r.json() as Promise<{ continents: string[]; countries: CountryInfo[] }>,
-    ),
+    fetchJson<Topology>("/data/world.json", (f) => ((worldF = f), data())),
+    fetchJson<{ continents: string[]; countries: CountryInfo[] }>("/data/countries.json", (f) => ((metaF = f), data())),
   ]);
+  await yieldToBrowser();
   const obj = topo.objects.countries as GeometryCollection;
   const fc = feature(topo, obj) as unknown as FeatureCollection<Geometry>;
   const features = fc.features;
   const coastline = mesh(topo, obj, (a, b) => a === b) as MultiLineString;
   const borders = mesh(topo, obj, (a, b) => a !== b) as MultiLineString;
+  reportIntro("map", 0.15);
+  await yieldToBrowser();
 
   // Anti-aliased land mask on a 2D canvas.
   const land = rasterMask(features, LAND_W, LAND_H);
+  reportIntro("map", 0.6);
+  await yieldToBrowser();
   // Hard id raster via scanline fill (no blending between neighbours).
   const ids = rasterIds(features, ID_W, ID_H);
+  reportIntro("map", 1);
 
   return {
     topo,

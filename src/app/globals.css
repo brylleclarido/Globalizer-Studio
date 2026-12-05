@@ -7,10 +7,13 @@
  */
 @theme {
   --color-bg: #0e0f11;
-  --color-panel: #141518;
-  --color-panel-2: #1b1c20;
-  --color-line: #27292e;
-  --color-line-2: #3a3d44;
+  /* Inspector surfaces: the panel sits lighter than the stage, fields are recessed
+     below the panel, and the active segment is raised above it. */
+  --color-panel: #1c1d20;
+  --color-panel-2: #141518;
+  --color-raised: #2e3035;
+  --color-line: #2a2c31;
+  --color-line-2: #3d4047;
   --color-fg: #ededee;
   --color-muted: #9b9da4;
   --color-danger: #f0907a;
@@ -38,6 +41,51 @@ input[type="range"] {
   width: 100%;
   accent-color: var(--color-fg);
 }
+/* Invisible native input behind the tick slider. Its thumb is as wide as the pill's
+   minimum, so the visible thumb bar lands under the pointer at every value. */
+.tick-range {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+}
+.tick-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 20px;
+}
+.tick-range::-moz-range-thumb {
+  width: 16px;
+  height: 20px;
+  border: 0;
+}
+
+/* Rainbow hue slider in the color picker */
+.hue-range {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00);
+  cursor: pointer;
+}
+.hue-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--hue-thumb, #fff);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 4px rgb(0 0 0 / 0.4);
+}
+.hue-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--hue-thumb, #fff);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 4px rgb(0 0 0 / 0.4);
+}
+
 input[type="checkbox"] {
   width: 16px;
   height: 16px;
@@ -84,4 +132,110 @@ select {
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line) transparent;
+}
+
+/*
+ * Page-load intro (IntroOverlay + data-intro on the studio root). Written as plain CSS
+ * because it's keyframes plus nth-child staggering. Only opacity and transform animate,
+ * so nothing reflows. One easing curve for every move.
+ */
+:root {
+  --ease-intro: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-overlay {
+  transition: opacity 550ms var(--ease-intro);
+}
+.intro-overlay.intro-leaving {
+  opacity: 0;
+}
+.intro-logo {
+  transition: transform 700ms var(--ease-intro);
+}
+.intro-leaving .intro-logo {
+  transform: scale(1.08);
+}
+.intro-meter {
+  opacity: 0;
+  transition: opacity 400ms var(--ease-intro);
+}
+.intro-meter[data-on] {
+  opacity: 1;
+}
+.intro-leaving .intro-meter {
+  opacity: 0;
+  transition-duration: 250ms;
+}
+/* Only if the script never runs: don't leave the loader up forever. */
+.intro-overlay[data-failsafe] {
+  animation: intro-failsafe 400ms 12s forwards;
+}
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+[data-intro="reveal"] [data-reveal],
+[data-intro="reveal"] [data-reveal-list] > * {
+  animation: intro-rise 600ms var(--ease-intro) both;
+}
+[data-intro="reveal"] [data-reveal="stage"] {
+  animation: intro-fade 900ms var(--ease-intro) 100ms both;
+}
+[data-intro="reveal"] [data-reveal="down"] {
+  animation-name: intro-drop;
+  animation-delay: 380ms;
+}
+[data-intro="reveal"] [data-reveal="side"] {
+  animation-name: intro-slide;
+  animation-delay: 480ms;
+}
+[data-intro="reveal"] [data-reveal-list] > :nth-child(1) { animation-delay: 600ms; }
+[data-intro="reveal"] [data-reveal-list] > :nth-child(2) { animation-delay: 670ms; }
+[data-intro="reveal"] [data-reveal-list] > :nth-child(3) { animation-delay: 740ms; }
+[data-intro="reveal"] [data-reveal-list] > :nth-child(4) { animation-delay: 810ms; }
+[data-intro="reveal"] [data-reveal-list] > :nth-child(5) { animation-delay: 880ms; }
+[data-intro="reveal"] [data-reveal-list] > :nth-child(n + 6) { animation-delay: 950ms; }
+[data-intro="reveal"] [data-reveal="footer"] {
+  animation-delay: 1050ms;
+}
+[data-intro="reveal"] [data-reveal="tools"] {
+  animation-name: intro-fade;
+  animation-delay: 1150ms;
+}
+/* Stacked layout: the panel sits under the globe, so it rises instead of sliding in. */
+@media (max-width: 900px) {
+  [data-intro="reveal"] [data-reveal="side"] {
+    animation-name: intro-rise;
+  }
+}
+
+@keyframes intro-fade {
+  from { opacity: 0; }
+}
+@keyframes intro-rise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+}
+@keyframes intro-drop {
+  from { opacity: 0; transform: translate3d(0, -8px, 0); }
+}
+@keyframes intro-slide {
+  from { opacity: 0; transform: translate3d(16px, 0, 0); }
+}
+
+/* Reduced motion: no movement, one short fade for everything at once. */
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay,
+  .intro-meter {
+    transition-duration: 300ms;
+  }
+  .intro-leaving .intro-logo {
+    transform: none;
+  }
+  [data-intro="reveal"] [data-reveal],
+  [data-intro="reveal"] [data-reveal-list] > * {
+    animation: intro-fade 300ms ease-out both !important;
+  }
 }

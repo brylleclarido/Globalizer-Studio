@@ -58,6 +58,8 @@ export class GlobeEngine {
   hoverMarker = -1;
   private pointers = new Map<number, [number, number]>();
   private pinch = 0;
+  /** eased zoom tween for the page-load intro; any user zoom cancels it */
+  private zoomTween: { from: number; to: number; t0: number; ms: number } | null = null;
   private raf = 0;
   private last = performance.now();
   private reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -652,6 +654,18 @@ export class GlobeEngine {
   zoomBy(f: number) {
     this.zoomT = clampZoom(this.zoomT * f);
   }
+  /** Jump straight to a zoom level, outside the usual clamp (the intro starts zoomed in). */
+  setZoomNow(z: number) {
+    this.zoomTween = null;
+    this.zoom = this.zoomT = z;
+    this.updateCamera();
+  }
+  /** Ease from the current zoom to `to` over `ms` (ease-out quint), for the intro. */
+  easeZoomTo(to: number, ms: number) {
+    if (this.reduce) return this.setZoomNow(to);
+    this.zoomTween = { from: this.zoom, to, t0: performance.now(), ms };
+    this.zoomT = to;
+  }
 
   /* ---------------- frame ---------------- */
   private resize() {
@@ -682,7 +696,15 @@ export class GlobeEngine {
   private step(dt: number) {
     if (!this.reduce) this.time += dt;
     const z0 = this.zoom;
-    this.zoom += (this.zoomT - this.zoom) * Math.min(1, dt * 12);
+    const tw = this.zoomTween;
+    if (tw && this.zoomT !== tw.to) this.zoomTween = null; // the user zoomed: hand control back
+    if (this.zoomTween && tw) {
+      const k = Math.min(1, (performance.now() - tw.t0) / tw.ms);
+      this.zoom = tw.from + (tw.to - tw.from) * (1 - Math.pow(1 - k, 5));
+      if (k >= 1) this.zoomTween = null;
+    } else {
+      this.zoom += (this.zoomT - this.zoom) * Math.min(1, dt * 12);
+    }
     if (Math.abs(this.zoom - z0) > 1e-5) this.updateCamera();
     const q = this.root.quaternion;
     if (!this.drag) {
@@ -850,6 +872,22 @@ export class GlobeEngine {
     this.events.onHover?.(info);
   }
 
+  /* ---------------- offscreen use (sample cards) ---------------- */
+  /** Stop the built-in loop; the caller drives frames with renderAt. */
+  stopLoop() {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+  }
+  /** Render one frame at a given animation time, spun yawDeg from the home pose. */
+  renderAt(time: number, yawDeg: number) {
+    this.time = time;
+    this.vx = this.vy = 0;
+    this.fly = null;
+    this.root.quaternion.copy(this.homeQuat()).multiply(qAxis(Y, yawDeg * D));
+    this.step(0);
+    this.renderer.render(this.scene, this.camera);
+  }
+
   /* ---------------- export ---------------- */
   async snapshot(scale = 2, background?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void): Promise<Blob> {
     const prev = this.renderer.getPixelRatio();
@@ -874,5 +912,6 @@ export class GlobeEngine {
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.renderer.dispose();
+    this.renderer.forceContextLoss(); // free the context, or repeated opens of the samples modal pile them up
   }
 }

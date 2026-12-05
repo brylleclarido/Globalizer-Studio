@@ -4,10 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useStudio } from "@/lib/store";
 import type { GeoData } from "@/lib/geo";
 import { download, fromPreset, loadLibrary, saveLibrary, toPreset, type SavedPreset } from "@/lib/preset";
-import { Btn, Group } from "./ui";
+import { Btn, Group, fieldCls } from "./ui";
 
-const inputCls =
-  "ctl min-w-0 flex-1 rounded-lg border border-line bg-panel-2 px-2.5 text-[13px] text-fg placeholder:text-muted hover:border-line-2";
+const inputCls = `${fieldCls} flex-1`;
 
 export default function PresetsSection({ geo }: { geo: GeoData | null }) {
   const cfg = useStudio((s) => s.cfg);
@@ -103,7 +102,7 @@ export default function PresetsSection({ geo }: { geo: GeoData | null }) {
           <div className="grid grid-cols-3 gap-1.5">
             <Btn onClick={copy}>{copied ?? "Copy"}</Btn>
             <Btn onClick={() => download(new Blob([json], { type: "application/json" }), "globe-preset.json")}>Download</Btn>
-            <label className="ctl grid w-full cursor-pointer place-items-center rounded-lg border border-line bg-panel-2 px-3 text-[13px] font-medium text-fg hover:border-line-2 focus-within:outline-2 focus-within:outline-fg">
+            <label className="ctl relative grid w-full cursor-pointer place-items-center rounded-md bg-raised px-3 text-[13px] font-medium text-fg hover:bg-line-2 focus-within:outline-2 focus-within:outline-fg">
               Import
               <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { importFile(e.target.files?.[0]); e.target.value = ""; }} />
             </label>

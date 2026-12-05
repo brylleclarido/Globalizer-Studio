@@ -56,7 +56,7 @@ export default function ExportSection() {
             onChange={(e) => setScale(+e.target.value)}
             disabled={isSvg}
             title={isSvg ? "SVG is resolution-independent" : undefined}
-            className="ctl cursor-pointer rounded-md border border-line bg-panel-2 px-2 text-fg disabled:cursor-not-allowed"
+            className="ctl cursor-pointer rounded-md border border-transparent bg-panel-2 px-2 text-fg hover:border-line disabled:cursor-not-allowed"
           >
             <option value={1}>1×</option>
             <option value={2}>2×</option>

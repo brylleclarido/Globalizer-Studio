@@ -6,7 +6,8 @@ import { CITIES, PALETTES, STYLES, type StyleKey, type Colors } from "@/lib/conf
 import { useStudio } from "@/lib/store";
 import { live } from "@/lib/engineRef";
 import { loadGeo, type GeoData } from "@/lib/geo";
-import { Check, Group, SegButton, Segmented, Slider, selectCls } from "./ui";
+import { Check, Group, Row, SegButton, Segmented, Slider, selectCls } from "./ui";
+import { ColorTile } from "./ColorPicker";
 import PresetsSection from "./PresetsSection";
 import { StyleIcon } from "./StyleIcons";
 
@@ -64,7 +65,7 @@ export default function Panel() {
   const isDots = cfg.style === "dots" || cfg.style === "halftone";
 
   return (
-    <div className="grid content-start gap-6">
+    <div className="grid content-start" data-reveal-list>
       <Group label="Style">
         <Segmented cols={2}>
           {(Object.keys(STYLES) as StyleKey[]).map((k) => (
@@ -86,7 +87,7 @@ export default function Panel() {
               <button
                 type="button"
                 onClick={undoColors}
-                className="cursor-pointer rounded-md px-2 py-1 text-[12px] text-muted transition-colors hover:bg-panel-2 hover:text-fg"
+                className="h-7 cursor-pointer rounded-md px-2 text-[12px] text-muted transition-colors hover:bg-raised hover:text-fg"
               >
                 Undo
               </button>
@@ -94,7 +95,7 @@ export default function Panel() {
             <button
               type="button"
               onClick={randomize}
-              className="flex cursor-pointer items-center gap-1.5 rounded-md border border-line bg-panel-2 px-2 py-1 text-[12px] text-fg transition-colors hover:border-line-2"
+              className="flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-raised px-2.5 text-[12px] font-medium text-fg transition-colors hover:bg-line-2"
             >
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M2 4h2.5c1.2 0 2.3.6 3 1.6l1 1.4M2 12h2.5c1.2 0 2.3-.6 3-1.6l2-2.8c.7-1 1.8-1.6 3-1.6H14M12 2l2 2-2 2M12 10l2 2-2 2M10.5 12H14" />
@@ -112,48 +113,41 @@ export default function Panel() {
               ["sea", "Ocean"],
             ] as [keyof Colors, string][]
           ).map(([k, label]) => (
-            <label
-              key={k}
-              className="ctl flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-line bg-panel-2 px-2 py-1.5 text-[13px] hover:border-line-2"
-            >
-              <input type="color" value={cfg.colors[k]} onChange={(e) => setColor(k, e.target.value)} />
-              <span className="grid min-w-0 leading-tight">
-                {label}
-                <small className="font-mono text-[11px] text-muted">{cfg.colors[k].toUpperCase()}</small>
-              </span>
-            </label>
+            <ColorTile key={k} label={label} value={cfg.colors[k]} onChange={(v) => setColor(k, v)} />
           ))}
         </div>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Palette presets">
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Palette presets">
           {Object.entries(PALETTES).map(([k, p]) => (
             <button
               key={k}
               type="button"
               aria-pressed={cfg.palette === k}
               onClick={() => applyPalette(k)}
-              className={`ctl flex cursor-pointer items-center gap-1.5 rounded-full border py-1 pl-1.5 pr-2.5 text-[12.5px] transition-colors ${
-                cfg.palette === k ? "border-fg text-fg" : "border-line text-muted hover:border-line-2 hover:text-fg"
+              className={`ctl flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md border py-1 pl-1.5 pr-2 text-[12.5px] transition-colors ${
+                cfg.palette === k ? "border-fg/45 bg-raised text-fg" : "border-transparent bg-panel-2 text-muted hover:border-line hover:text-fg"
               }`}
             >
               <span className="flex -space-x-1" aria-hidden="true">
                 {[p.sea, p.land, p.accent].map((c, i) => (
-                  <i key={i} className="block size-3.5 rounded-full ring-2 ring-panel" style={{ background: c }} />
+                  <i key={i} className="block size-3.5 rounded-full ring-2 ring-panel-2" style={{ background: c }} />
                 ))}
               </span>
-              {p.name}
+              <span className="truncate">{p.name}</span>
             </button>
           ))}
         </div>
       </Group>
 
       <Group label="Highlight">
-        <Segmented>
-          {(["off", "continent", "country"] as const).map((m) => (
-            <SegButton key={m} pressed={cfg.hl.mode === m} onClick={() => setHlMode(m)}>
-              {m === "off" ? "Off" : m === "continent" ? "Continent" : "Country"}
-            </SegButton>
-          ))}
-        </Segmented>
+        <div role="group" aria-label="Highlight mode">
+          <Segmented cols={3}>
+            {(["off", "continent", "country"] as const).map((m) => (
+              <SegButton key={m} pressed={cfg.hl.mode === m} onClick={() => setHlMode(m)}>
+                {m === "off" ? "Off" : m === "continent" ? "Continent" : "Country"}
+              </SegButton>
+            ))}
+          </Segmented>
+        </div>
         {cfg.hl.mode === "continent" && geo && (
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Continents">
             {CONT_ORDER.map((k) => (
@@ -162,8 +156,8 @@ export default function Panel() {
                 type="button"
                 aria-pressed={cfg.hl.id === k}
                 onClick={() => selectRegion(k)}
-                className={`ctl cursor-pointer rounded-full border px-3 text-[12.5px] transition-colors ${
-                  cfg.hl.id === k ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-line-2 hover:text-fg"
+                className={`ctl cursor-pointer rounded-md border px-3 text-[12.5px] transition-colors ${
+                  cfg.hl.id === k ? "border-fg/45 bg-raised text-fg" : "border-transparent bg-panel-2 text-muted hover:border-line hover:text-fg"
                 }`}
               >
                 {geo.continents[k]}
@@ -172,28 +166,30 @@ export default function Panel() {
           </div>
         )}
         {cfg.hl.mode === "country" && (
-          <select
-            aria-label="Choose a country"
-            className={selectCls}
-            value={cfg.hl.id || ""}
-            onChange={(e) => selectRegion(+e.target.value)}
-          >
-            <option value="" disabled>
-              Choose a country…
-            </option>
-            {countryOptions.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
+          <Row label="Country" htmlFor="hl-country">
+            <select
+              id="hl-country"
+              className={selectCls}
+              value={cfg.hl.id || ""}
+              onChange={(e) => selectRegion(+e.target.value)}
+            >
+              <option value="" disabled>
+                Choose a country…
               </option>
-            ))}
-          </select>
+              {countryOptions.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </Row>
         )}
         <p className="text-[12px] leading-snug text-muted">{hlNote}</p>
         <Check label="Highlight countries on hover" checked={cfg.hoverHl} onChange={(v) => set("hoverHl", v)} />
       </Group>
 
       <Group label="Adjust">
-        <div className="grid gap-1">
+        <div className="grid">
           {(isDots || cfg.style === "holo") && (
             <>
               <Slider label={cfg.style === "holo" ? "Line spacing" : "Dot spacing"} value={cfg.spacing} min={1.4} max={4} step={0.1} format={(v) => v.toFixed(1) + "°"} onChange={(v) => set("spacing", v)} />
@@ -212,20 +208,19 @@ export default function Panel() {
           <Slider label="Start tilt" value={cfg.tilt} min={-40} max={40} step={1} format={(v) => v + "°"} onChange={(v) => set("tilt", v)} />
         </div>
         {isDots && (
-          <div className="grid grid-cols-[104px_minmax(0,1fr)] items-center gap-3 text-[13px]">
-            <span className="text-muted">Dot shape</span>
+          <Row label="Dot shape">
             <Segmented>
               <SegButton pressed={cfg.dotShape === "circle"} onClick={() => set("dotShape", "circle")}>Circle</SegButton>
               <SegButton pressed={cfg.dotShape === "square"} onClick={() => set("dotShape", "square")}>Square</SegButton>
             </Segmented>
-          </div>
+          </Row>
         )}
         {cfg.style === "holo" && (
           <Check label="Scan from the north pole" checked={cfg.scanPole} onChange={(v) => set("scanPole", v)} />
         )}
         {cfg.style === "photo" && (
           <div className="grid gap-1.5 text-[12.5px] text-muted">
-            <label className="ctl flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-dashed border-line-2 px-3 py-2 text-fg hover:border-fg/50">
+            <label className="ctl relative flex cursor-pointer items-center justify-between gap-2 rounded-md border border-dashed border-line-2 bg-panel-2 px-3 py-2 text-fg hover:border-fg/50">
               <span className="truncate">{photoName ?? "Load a satellite image (equirectangular)"}</span>
               <span className="text-[12px] text-muted">Browse</span>
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => onPhoto(e.target.files?.[0])} />
@@ -253,7 +248,7 @@ export default function Panel() {
           <Check label="Ocean dots" checked={cfg.oceanDots} onChange={(v) => set("oceanDots", v)} />
         </div>
         {(cfg.arcs || cfg.markers) && (
-          <div className="grid gap-1">
+          <div className="grid">
             {cfg.markers && (
               <Slider label="Markers" value={cfg.markerCount} min={2} max={CITIES.length} step={1} format={(v) => String(v)} onChange={(v) => set("markerCount", v)} />
             )}
@@ -271,9 +266,8 @@ export default function Panel() {
         {cfg.arcs && (
           <Check label="Randomize routes" checked={cfg.randomRoutes} onChange={(v) => set("randomRoutes", v)} />
         )}
-        <label className="grid grid-cols-[104px_minmax(0,1fr)] items-center gap-3 text-[13px]">
-          <span className="text-muted">Main marker</span>
-          <select className={selectCls} value={cfg.main} onChange={(e) => set("main", +e.target.value)}>
+        <Row label="Main marker" htmlFor="main-marker">
+          <select id="main-marker" className={selectCls} value={cfg.main} onChange={(e) => set("main", +e.target.value)}>
             <option value={-1}>None</option>
             {CITIES.map((c, i) => (
               <option key={c[0]} value={i}>
@@ -281,7 +275,7 @@ export default function Panel() {
               </option>
             ))}
           </select>
-        </label>
+        </Row>
       </Group>
 
       <PresetsSection geo={geo} />
