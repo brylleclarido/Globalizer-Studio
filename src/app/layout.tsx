@@ -13,7 +13,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${body.variable} ${mono.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the embed page sets data-embed-bg on <html> before React loads
+    <html lang="en" className={`${body.variable} ${mono.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="h-full overflow-hidden">
         {children}
         <Analytics />

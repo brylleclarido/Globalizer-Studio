@@ -47,6 +47,9 @@ export class GlobeEngine {
   cfg: GlobeConfig;
   pal: FullPalette;
   events: EngineEvents = {};
+  /** Embeds can turn these off: no drag-rotate, or no wheel/pinch zoom (so the host page scrolls). */
+  allowDrag = true;
+  allowZoom = true;
 
   // view state
   W = 1; H = 1; Rpx = 1; zoom = 1; zoomT = 1;
@@ -789,7 +792,7 @@ export class GlobeEngine {
       if (this.pointers.size >= 2) {
         const [a, b] = [...this.pointers.values()];
         const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (this.pinch) this.zoomT = this.zoom = clampZoom((this.zoom * d) / this.pinch);
+        if (this.pinch && this.allowZoom) this.zoomT = this.zoom = clampZoom((this.zoom * d) / this.pinch);
         this.updateCamera();
         this.pinch = d;
         return;
@@ -798,9 +801,11 @@ export class GlobeEngine {
         const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y;
         if (Math.hypot(e.clientX - this.drag.x0, e.clientY - this.drag.y0) < 4) return;
         this.drag.x = e.clientX; this.drag.y = e.clientY;
-        const k = 1 / this.Rpx;
-        this.rotateView(dx * k, dy * k);
-        this.vx = dx * k * 0.5; this.vy = dy * k * 0.5;
+        if (this.allowDrag) {
+          const k = 1 / this.Rpx;
+          this.rotateView(dx * k, dy * k);
+          this.vx = dx * k * 0.5; this.vy = dy * k * 0.5;
+        }
         this.setHover(0, -1, null);
         return;
       }
@@ -850,6 +855,7 @@ export class GlobeEngine {
     cv.addEventListener(
       "wheel",
       (e) => {
+        if (!this.allowZoom) return; // let the page scroll
         e.preventDefault();
         this.zoomT = clampZoom(this.zoomT * Math.exp(-e.deltaY * 0.0015));
       },
@@ -870,6 +876,17 @@ export class GlobeEngine {
     this.hoverId = ci;
     this.hoverMarker = mk;
     this.events.onHover?.(info);
+  }
+
+  /** Pause or resume the render loop, e.g. while an embed is scrolled out of view. */
+  setRunning(on: boolean) {
+    if (!on) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    } else if (!this.raf) {
+      this.last = performance.now();
+      this.raf = requestAnimationFrame(this.loop);
+    }
   }
 
   /* ---------------- offscreen use (sample cards) ---------------- */
