@@ -6,7 +6,7 @@ import { fromPreset, toPreset } from "./preset";
  * Share links. The look travels in the URL hash as the preset JSON (same shape as the preset
  * download), compressed and base64url-encoded:
  *
- *   /embed#c=<preset>&drag=1&zoom=0&labels=1&pick=1&bg=none
+ *   /embed#c=<preset>&drag=1&zoom=0&labels=1&pick=1&credit=1&bg=none
  *
  * Everything after # stays in the browser, so links need no server storage. fromPreset already
  * clamps every value and falls back to defaults, which is the validation layer.
@@ -19,9 +19,10 @@ export interface EmbedOptions {
   labels: boolean; // hover tooltip with the country or city name
   pick: boolean; // click a country to highlight it
   bg: "none" | "studio"; // transparent, or the studio's dark background
+  credit: boolean; // small "Made with Globalizer" link with the logo
 }
 
-export const DEFAULT_EMBED: EmbedOptions = { drag: true, zoom: false, labels: true, pick: true, bg: "none" };
+export const DEFAULT_EMBED: EmbedOptions = { drag: true, zoom: false, labels: true, pick: true, bg: "none", credit: true };
 
 /** Upper bounds, so a crafted link can't make the page unpack something huge. */
 const MAX_PACKED = 6000; // characters of base64url
@@ -78,7 +79,7 @@ export async function unpackConfig(packed: string, geo: GeoData | null): Promise
 /** The hash part of an embed link: look plus interaction switches (defaults are left out). */
 export function embedHash(packed: string, o: EmbedOptions) {
   const q = new URLSearchParams({ c: packed });
-  (["drag", "zoom", "labels", "pick"] as const).forEach((k) => {
+  (["drag", "zoom", "labels", "pick", "credit"] as const).forEach((k) => {
     if (o[k] !== DEFAULT_EMBED[k]) q.set(k, o[k] ? "1" : "0");
   });
   if (o.bg !== DEFAULT_EMBED.bg) q.set("bg", o.bg);
@@ -99,6 +100,7 @@ export function readEmbedHash(hash: string): { packed: string; opts: EmbedOption
       zoom: flag("zoom", DEFAULT_EMBED.zoom),
       labels: flag("labels", DEFAULT_EMBED.labels),
       pick: flag("pick", DEFAULT_EMBED.pick),
+      credit: flag("credit", DEFAULT_EMBED.credit),
       bg: q.get("bg") === "studio" ? "studio" : "none",
     },
   };

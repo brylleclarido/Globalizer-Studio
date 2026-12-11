@@ -59,6 +59,8 @@ export class GlobeEngine {
   time = 0;
   hoverId = 0;
   hoverMarker = -1;
+  /** country under the pointer (1-based, 0 = none), even when hover highlighting is off */
+  hoverCountry = 0;
   private pointers = new Map<number, [number, number]>();
   private pinch = 0;
   /** eased zoom tween for the page-load intro; any user zoom cancels it */
@@ -826,6 +828,7 @@ export class GlobeEngine {
           : c.hl.mode === "continent" && !c.hoverHl
             ? this.geo.continents[this.geo.countries[ci - 1].continent]
             : this.geo.countries[ci - 1].name;
+        this.hoverCountry = name ? ci : 0;
         this.setHover(c.hoverHl ? ci : 0, -1, name ? { name, x: mx, y: my } : null);
         return;
       }
@@ -873,6 +876,7 @@ export class GlobeEngine {
   }
 
   private setHover(ci: number, mk: number, info: HoverInfo | null) {
+    if (!info || mk >= 0) this.hoverCountry = 0;
     this.hoverId = ci;
     this.hoverMarker = mk;
     this.events.onHover?.(info);

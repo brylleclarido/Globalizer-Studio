@@ -2,7 +2,7 @@ import { geoEquirectangular, geoPath, type GeoPermissibleObjects } from "d3-geo"
 import { feature, mesh } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import type { Feature, FeatureCollection, Geometry, MultiLineString } from "geojson";
-import { reportIntro, whenVisible, yieldToBrowser } from "./intro";
+import { reportIntro, whenVisible, yieldToBrowser } from "./loadProgress";
 
 export interface CountryInfo {
   name: string;
@@ -10,6 +10,8 @@ export interface CountryInfo {
   lat: number;
   lng: number;
   listed: boolean;
+  /** ISO 3166-1 alpha-2 code; null for a few disputed or non-ISO areas */
+  iso: string | null;
 }
 
 export interface GeoData {
