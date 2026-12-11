@@ -32,6 +32,7 @@ export default function Studio() {
         <h1 className="flex min-w-0 items-center gap-2 text-[15px] font-semibold tracking-tight">
           <LogoMark />
           <span className="truncate">Globalizer Studio</span>
+          <span className="sr-only">: free 3D globe generator with SVG and PNG export</span>
         </h1>
         <nav aria-label="Main" className="flex flex-none items-center gap-0.5">
           <SamplesMenu className={navLink} />
