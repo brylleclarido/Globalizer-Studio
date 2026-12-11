@@ -7,7 +7,8 @@ import { STYLES } from "@/lib/config";
 import { buildSvg } from "@/lib/exportSvg";
 import { download } from "@/lib/preset";
 import { track } from "@/lib/analytics";
-import { Btn, selectCls } from "./ui";
+import { Btn, SegButton, Segmented, selectCls } from "./ui";
+import EmbedSection from "./EmbedSection";
 
 // Matches the studio background so an exported image looks like the preview.
 export const STAGE_BG = "#0e0f11";
@@ -18,6 +19,23 @@ function paintBg(ctx: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 export default function ExportSection() {
+  const [tab, setTab] = useState<"image" | "embed">("image");
+  return (
+    <section aria-label="Export" className="grid gap-2.5">
+      <Segmented cols={2}>
+        <SegButton pressed={tab === "image"} onClick={() => setTab("image")}>
+          Image
+        </SegButton>
+        <SegButton pressed={tab === "embed"} onClick={() => setTab("embed")}>
+          Embed
+        </SegButton>
+      </Segmented>
+      {tab === "image" ? <ImageExport /> : <EmbedSection />}
+    </section>
+  );
+}
+
+function ImageExport() {
   const style = useStudio((s) => s.cfg.style);
   const [scale, setScale] = useState(2);
   const [bg, setBg] = useState(false);
@@ -50,7 +68,7 @@ export default function ExportSection() {
   const isSvg = format === "svg";
 
   return (
-    <section aria-label="Export" className="grid gap-2.5">
+    <div className="grid gap-2.5">
       <div className="flex items-center gap-3 text-[13px]">
         <label className={`flex items-center gap-2 text-muted ${isSvg ? "opacity-50" : ""}`}>
           Size
@@ -90,6 +108,6 @@ export default function ExportSection() {
           {STYLES[style].name} lighting only exists in the GPU, so its SVG uses flat land shapes. The PNG keeps the full look.
         </p>
       )}
-    </section>
+    </div>
   );
 }

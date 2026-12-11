@@ -37,6 +37,16 @@ export const SEL_W = 2048;
 export const SEL_H = 1024;
 
 let cache: Promise<GeoData> | null = null;
+let dataBase = "";
+
+/**
+ * Where the map files live. Empty (the default) means this site's own /data folder; an embed
+ * running on another site can point it at the Globalizer domain, which serves /data with CORS.
+ * Call before the first loadGeo().
+ */
+export function setDataBase(base: string) {
+  dataBase = base.replace(/\/+$/, "");
+}
 
 export function loadGeo(): Promise<GeoData> {
   if (!cache) cache = build();
@@ -87,8 +97,8 @@ async function build(): Promise<GeoData> {
   let worldF = 0, metaF = 0;
   const data = () => reportIntro("data", worldF * 0.94 + metaF * 0.06);
   const [topo, meta] = await Promise.all([
-    fetchJson<Topology>("/data/world.json", (f) => ((worldF = f), data())),
-    fetchJson<{ continents: string[]; countries: CountryInfo[] }>("/data/countries.json", (f) => ((metaF = f), data())),
+    fetchJson<Topology>(`${dataBase}/data/world.json`, (f) => ((worldF = f), data())),
+    fetchJson<{ continents: string[]; countries: CountryInfo[] }>(`${dataBase}/data/countries.json`, (f) => ((metaF = f), data())),
   ]);
   await yieldToBrowser();
   const obj = topo.objects.countries as GeometryCollection;
