@@ -9,8 +9,8 @@ import { Btn, Check, SegButton, Segmented } from "./ui";
 
 type Format = "iframe" | "script" | "react" | "link";
 
-/** Flip to true once globalizer-globe is published on npm; until then those snippets carry a note. */
-const PACKAGE_LIVE = false;
+/** globalizer-globe is on npm (0.1.0, Dec 2026); set false to show the "works once published" note again. */
+const PACKAGE_LIVE = true;
 const PKG = "globalizer-globe";
 const CDN = `https://cdn.jsdelivr.net/npm/${PKG}@0/dist/globalizer.js`;
 const STAGE_BG = "#0e0f11";
