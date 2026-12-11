@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { HoverInfo } from "@/lib/engine/GlobeEngine";
 import { mountGlobe, NoWebGLError, type GlobeController } from "@/lib/embed/controller";
 import { readEmbedHash, type EmbedOptions } from "@/lib/share";
+import { LogoMark } from "@/components/Logo";
 
 /*
  * The globe on its own, for iframes. Talks to the host page with postMessage:
@@ -110,14 +111,17 @@ export default function EmbedGlobe() {
           {tip.name}
         </div>
       )}
-      <a
-        href="/"
-        target="_blank"
-        rel="noopener"
-        className="absolute right-2 bottom-1.5 text-[10px] font-medium text-muted opacity-60 transition-opacity hover:opacity-100"
-      >
-        Made with Globalizer
-      </a>
+      {opts?.credit && (
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener"
+          className="absolute right-2 bottom-1.5 flex items-center gap-1 text-[10px] font-medium text-muted opacity-60 transition-opacity hover:opacity-100"
+        >
+          <LogoMark size={12} />
+          Made with Globalizer
+        </a>
+      )}
     </div>
   );
 }

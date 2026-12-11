@@ -1,11 +1,14 @@
 import { mountGlobe, NoWebGLError, type GlobeController } from "./controller";
 import type { EmbedOptions } from "../share";
 import { SITE, defaultDataBase } from "./dataBase";
+import { markSvg } from "./logo";
+
+let markSeq = 0;
 
 /*
  * <globalizer-globe config="..."></globalizer-globe>
  *
- * Attributes: config (packed look or a whole embed link), drag, zoom, labels, pick ("false" turns
+ * Attributes: config (packed look or a whole embed link), drag, zoom, labels, pick, credit ("false" turns
  * one off; zoom is off unless present), data-base (where the map files live).
  * Events (CustomEvent, detail as below): ready, countryhover {country}, markerhover {marker},
  * countryclick {country}.
@@ -31,10 +34,12 @@ canvas:active { cursor: grabbing; }
   font: 13px/1.4 system-ui, sans-serif; color: #9b9da4; pointer-events: none;
 }
 [part=credit] {
-  position: absolute; right: 8px; bottom: 6px; font: 500 10px system-ui, sans-serif; color: #9b9da4;
+  position: absolute; right: 8px; bottom: 6px; display: flex; align-items: center; gap: 4px;
+  font: 500 10px system-ui, sans-serif; color: #9b9da4;
   opacity: 0.6; text-decoration: none; transition: opacity 0.15s;
 }
 [part=credit]:hover { opacity: 1; }
+:host([credit="false"]) [part=credit] { display: none; }
 `;
 
 // read while the script is still executing; document.currentScript is null afterwards
@@ -54,7 +59,7 @@ export class GlobalizerGlobe extends HTMLElement {
   constructor() {
     super();
     const root = this.attachShadow({ mode: "open" });
-    root.innerHTML = `<style>${STYLE}</style><canvas tabindex="0" aria-label="Interactive globe"></canvas><div part="tooltip" hidden></div><div part="message" hidden></div><a part="credit" href="${SITE}" target="_blank" rel="noopener">Made with Globalizer</a>`;
+    root.innerHTML = `<style>${STYLE}</style><canvas tabindex="0" aria-label="Interactive globe"></canvas><div part="tooltip" hidden></div><div part="message" hidden></div><a part="credit" href="${SITE}" target="_blank" rel="noopener">${markSvg(`globalizer-mark-${++markSeq}`)}Made with Globalizer</a>`;
     this.canvas = root.querySelector("canvas")!;
     this.tip = root.querySelector("[part=tooltip]")!;
     this.msg = root.querySelector("[part=message]")!;

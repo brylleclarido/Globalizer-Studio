@@ -48,9 +48,10 @@ export function Hero() {
 | `zoom` | off | Scroll and pinch to zoom. Off by default so it doesn't block page scrolling |
 | `labels` | on | Hover label with the country or city name |
 | `pick` | on | Click a country to highlight it; click again to clear |
+| `credit` | on | Small "Made with Globalizer" link with the logo. `credit="false"` hides it |
 | `data-base` / `dataBase` | jsDelivr | Where the map files load from, if you host them yourself |
 
-React only: `credit`, `className`, `style`, `tooltipClassName`, `tooltipStyle`, `renderTooltip`, `fallback`.
+React only: `className`, `style`, `tooltipClassName`, `tooltipStyle`, `renderTooltip`, `fallback`.
 
 ## Events
 

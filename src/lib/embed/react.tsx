@@ -4,6 +4,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSP
 import type { HoverInfo } from "../engine/GlobeEngine";
 import { mountGlobe, NoWebGLError, type CountryRef, type GlobeController } from "./controller";
 import { SITE, defaultDataBase } from "./dataBase";
+import { LogoMark } from "../../components/Logo";
 
 /*
  * <GlobalizerGlobe config="..." onCountryClick={(c) => ...} />
@@ -148,8 +149,9 @@ export const GlobalizerGlobe = forwardRef<GlobalizerGlobeHandle | null, Globaliz
           href={SITE}
           target="_blank"
           rel="noopener"
-          style={{ position: "absolute", right: 8, bottom: 6, font: "500 10px system-ui, sans-serif", color: "#9b9da4", opacity: 0.6, textDecoration: "none" }}
+          style={{ position: "absolute", right: 8, bottom: 6, display: "flex", alignItems: "center", gap: 4, font: "500 10px system-ui, sans-serif", color: "#9b9da4", opacity: 0.6, textDecoration: "none" }}
         >
+          <LogoMark size={12} />
           Made with Globalizer
         </a>
       )}

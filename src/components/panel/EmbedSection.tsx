@@ -29,6 +29,7 @@ function switches(o: EmbedOptions, react: boolean) {
   if (o.zoom) out.push("zoom");
   if (!o.labels) out.push(react ? "labels={false}" : 'labels="false"');
   if (!o.pick) out.push(react ? "pick={false}" : 'pick="false"');
+  if (!o.credit) out.push(react ? "credit={false}" : 'credit="false"');
   if (o.bg === "studio") out.push(react ? `style={{ background: "${STAGE_BG}" }}` : `style="background:${STAGE_BG}"`);
   return out.length ? " " + out.join(" ") : "";
 }
@@ -73,7 +74,7 @@ export default function EmbedSection() {
   const code = url ? snippetFor(format, url, packed, opts) : "";
   const promptCode = url ? snippetFor(format === "link" ? "iframe" : format, url, packed, opts) : "";
   const needsPackage = !PACKAGE_LIVE && (format === "script" || format === "react");
-  const flip = (k: "drag" | "zoom" | "labels" | "pick") => (v: boolean) => setOpts((o) => ({ ...o, [k]: v }));
+  const flip = (k: "drag" | "zoom" | "labels" | "pick" | "credit") => (v: boolean) => setOpts((o) => ({ ...o, [k]: v }));
 
   const copy = async (what: "code" | "prompt") => {
     if (!url) return;
@@ -90,6 +91,7 @@ export default function EmbedSection() {
         <Check label="Scroll to zoom" checked={opts.zoom} onChange={flip("zoom")} />
         <Check label="Hover labels" checked={opts.labels} onChange={flip("labels")} />
         <Check label="Click to highlight" checked={opts.pick} onChange={flip("pick")} />
+        <Check label="Show credit" checked={opts.credit} onChange={flip("credit")} />
         <Check
           label="Dark background"
           checked={opts.bg === "studio"}
