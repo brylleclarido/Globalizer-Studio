@@ -49,7 +49,9 @@ fc.features.forEach((f) => {
   }
   const [lng, lat] = geoCentroid(g);
   const big = geoArea(f.geometry) > 4e-5;
-  out.push({ name, continent, lat: +lat.toFixed(2), lng: +lng.toFixed(2), listed: big || !!(c && c.independent) });
+  // ISO 3166-1 alpha-2, the stable id embeds use in events (Kosovo has a user-assigned code)
+  const iso = c ? c.cca2 : nm === "Kosovo" ? "XK" : null;
+  out.push({ name, iso, continent, lat: +lat.toFixed(2), lng: +lng.toFixed(2), listed: big || !!(c && c.independent) });
 });
 if (missing.length) console.warn("Unmapped:", missing);
 writeFileSync("public/data/world.json", JSON.stringify(topo));

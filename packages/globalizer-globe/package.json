@@ -1,0 +1,54 @@
+{
+  "name": "globalizer-globe",
+  "version": "0.1.0",
+  "description": "Interactive 3D WebGL globe from Globalizer Studio, as a web component and a React component.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/globalizer.js",
+  "jsdelivr": "./dist/globalizer.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./globalizer.js": "./dist/globalizer.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "DATA-LICENSE.md"
+  ],
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/globalizer.js"
+  ],
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "globe",
+    "webgl",
+    "three",
+    "map",
+    "web-component",
+    "react"
+  ],
+  "homepage": "https://globes-svg.vercel.app",
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "prepublishOnly": "npm run build"
+  }
+}
